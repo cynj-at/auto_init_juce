@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch Standalone Plugin",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/Standalone/{myPlugin}.app/Contents/MacOS/{myPlugin}",
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "preLaunchTask": "Build Plugin"
+    },
+    {
+      "name": "Launch Reaper",
+      "type": "lldb",
+      "request": "launch",
+      "program": "/Applications/REAPER.app/Contents/MacOS/REAPER", // macOS
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "MIMode": "lldb", // macOS: lldb, Windows: gdb or lldb
+      "preLaunchTask": "Build Plugin",
+      "env": {
+        "VST3_PLUGIN_PATH": "${workspaceFolder}/build/MyPlugin_artefacts/Debug/VST3"
+      }
+    }
+  ]
+}
