@@ -15,6 +15,10 @@ set(PLUGIN_NAME {myPlugin})        # set new name
 
 add_subdirectory(juce)
 
+# disable vst2
+set(JUCE_BUILD_VST2 OFF CACHE BOOL "" FORCE)
+set(JUCE_ENABLE_VST2 OFF CACHE BOOL "" FORCE)
+
 # Plugin-Ziel hinzufügen – wichtigster Block
 juce_add_plugin(${PLUGIN_NAME}            # Rename your Plugin
     COMPANY_NAME "my company"
@@ -30,6 +34,18 @@ juce_add_plugin(${PLUGIN_NAME}            # Rename your Plugin
     PRODUCT_NAME ${PLUGIN_NAME}         # Anzeigename im Plugin-Host
 )
 
+# disable vst2
+target_compile_definitions(${PLUGIN_NAME} PRIVATE
+    JUCE_VST3_CAN_REPLACE_VST2=0
+)
+
+
+# example for adding binary data
+# juce_add_binary_data(MyBinaryData
+#     SOURCES
+#         assets/final-70.png
+# )
+
 juce_generate_juce_header(${PLUGIN_NAME})
 
 # Plugin-Quellen angeben
@@ -43,30 +59,39 @@ target_sources(${PLUGIN_NAME} PRIVATE     # change to your plugin name
 
 # JUCE-Module einbinden – je nach benötigter Funktionalität
 target_link_libraries(${PLUGIN_NAME} PRIVATE # change to your plugin name
-    juce::juce_analytics
-    juce::juce_animation
+    # juce::juce_analytics
+    # juce::juce_animation
     juce::juce_audio_basics
-    juce::juce_audio_devices
+    # juce::juce_audio_devices
     juce::juce_audio_formats
     juce::juce_audio_plugin_client
     juce::juce_audio_processors
     juce::juce_audio_utils
-    juce::juce_box2d
+    # juce::juce_box2d
     juce::juce_core
-    juce::juce_cryptography
-    juce::juce_data_structures
+    # juce::juce_cryptography
+    # juce::juce_data_structures
     juce::juce_dsp
     juce::juce_events
     juce::juce_graphics
     juce::juce_gui_basics
     juce::juce_gui_extra
-    juce::juce_javascript
-    juce::juce_midi_ci
+    # juce::juce_javascript
+    # juce::juce_midi_ci
     juce::juce_opengl
-    juce::juce_osc
-    juce::juce_product_unlocking
-    juce::juce_video
+    # juce::juce_osc
+    # juce::juce_product_unlocking
+    # juce::juce_video
+    # MyBinaryData (if existing)
 )
+
+# If no MIDI:
+set(JUCE_PLUGIN_WANTS_MIDI_INPUT FALSE)
+set(JUCE_PLUGIN_PRODUCES_MIDI_OUTPUT FALSE)
+set(JUCE_PLUGIN_IS_MIDI_EFFECT FALSE)
+
+# for jumping
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Optional: Output-Verzeichnisse setzen
 set_target_properties(${PLUGIN_NAME} PROPERTIES

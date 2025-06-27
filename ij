@@ -1,0 +1,52 @@
+#!/bin/bash
+
+init_juce()
+{
+  if [ -z "$1" ]; then
+    echo "❗ Please type a plugin name: init_juce myPlugin"
+    return 1
+  fi
+
+  # check for second argument and set custom_juce_repo
+  if [ -n "$2" ]; then
+        local juce_repo=$2
+        echo "Using custom JUCE repo: $juce_repo"
+  else
+        local juce_repo="https://github.com/juce-framework/JUCE"
+  fi
+
+  local name=$1
+  local target="./$name"
+  local root="$(pwd)"
+
+  local template_dir="juce_temp_data_dir__"
+  git clone https://github.com/cynj-at/auto_init_juce "${template_dir}"
+
+  mkdir -p "$target/src"
+  cp ${template_dir}/Templates/PluginProcessor.* "$target/src/"
+  cp ${template_dir}/Templates/PluginEditor.* "$target/src/"
+  cp ${template_dir}/Templates/CMakeLists.txt "$target/CMakeLists.txt"
+  mkdir -p "$target/.vscode"
+  cp ${template_dir}/Templates/.vscode/* "$target/.vscode/"
+
+  cd "$target"
+
+  # replace all occurences of {myPlugin} in all files in .vscode and src
+  find . -type f -exec sed -i '' "s/{myPlugin}/$name/g" {} \;
+
+  git init
+  git submodule add "${juce_repo}" juce
+  rm -rf ${template_dir}
+  echo "✅ Project '$name' was created successfully."
+
+  code .
+}
+
+
+case "$1" in
+  init) init_juce ;;
+  init_juce) init_juce ;;
+  *)
+    echo "Usage: ij init %{new name}"
+    ;;
+esac
