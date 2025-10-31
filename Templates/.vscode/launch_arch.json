@@ -1,0 +1,59 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Standalone Plugin",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/Standalone/25_juce1",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "Build Plugin",
+      "miDebuggerPath": "/usr/bin/gdb"
+    },
+    {
+      "name": "Debug VST3 in Host (Attach)",
+      "type": "cppdbg",
+      "request": "attach",
+      "processId": "${command:pickProcess}",
+      "program": "",
+      "MIMode": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    },
+    {
+      "name": "Launch Reaper (Linux)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "/opt/REAPER/reaper", // Common Linux path
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "preLaunchTask": "Build Plugin",
+      "environment": [
+        {
+          "name": "VST3_PATH",
+          "value": "${env:HOME}/.vst3:${workspaceFolder}/build/25_juce1_artefacts/Debug/VST3"
+        }
+      ]
+    }
+  ]
+}
