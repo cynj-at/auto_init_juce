@@ -33,7 +33,7 @@ init_juce()
   cd "$target"
 
   # replace all occurences of {myPlugin} in all files in .vscode and src
-  find . -type f -exec sed -i '' "s/{myPlugin}/$name/g" {} \;
+  find . -type f -exec sed -i "s/{myPlugin}/$name/g" {} \;
 
   git init
   git submodule add "${juce_repo}" juce
@@ -63,7 +63,7 @@ init_juce_arch()
   local root="$(pwd)"
 
   local template_dir="juce_temp_data_dir__"
-  git clone https://github.com/cynj-at/auto_init_juce "${template_dir}"
+  git clone git@github.com:cynj-at/auto_init_juce.git "${template_dir}"
 
   mkdir -p "$target/src"
   cp ${template_dir}/Templates/PluginProcessor.* "$target/src/"
@@ -71,7 +71,7 @@ init_juce_arch()
   cp ${template_dir}/Templates/CMakeLists.txt "$target/CMakeLists.txt"
   mkdir -p "$target/.vscode"
 
-    cp ${template_dir}/Templates/.vscode/settings_arch.json "$target/.vscode/"
+  cp ${template_dir}/Templates/.vscode/settings_arch.json "$target/.vscode/"
   cp ${template_dir}/Templates/.vscode/tasks_arch.json "$target/.vscode/"
   cp ${template_dir}/Templates/.vscode/launch.json "$target/.vscode/"
   mkdir -p "$target/cmake"
@@ -81,7 +81,7 @@ init_juce_arch()
   cd "$target"
 
   # replace all occurences of {myPlugin} in all files in .vscode and src
-  find . -type f -exec sed -i '' "s/{myPlugin}/$name/g" {} \;
+  find . -type f -exec sed -i "s/{myPlugin}/$name/g" {} \;
 
   git init
   git submodule add "${juce_repo}" juce
@@ -93,11 +93,12 @@ init_juce_arch()
 
 
 case "$1" in
-  init) init_juce ;;
-  init_juce) init_juce ;;
-  init_juce_arch) init_juce_arch ;;
-  init_arch) init_juce_arch ;;
+  init) shift; init_juce "$@" ;;
+  init_juce) shift; init_juce "$@" ;;
+  init_juce_arch) shift; init_juce_arch "$@" ;;
+  init_arch) shift; init_juce_arch "$@" ;;
   *)
-    echo "Usage: ij init %{new name}"
+    echo "Usage: ij init_arch <plugin_name> (for arch systems)"
+    echo "Usage: ij init <plugin_name> (for macos)"
     ;;
 esac
