@@ -1,104 +1,136 @@
 #!/bin/bash
 
-init_juce()
-{
+# -----------------------------
+# Detect OS (macOS vs Linux)
+# -----------------------------
+detect_os() {
+    case "$(uname -s)" in
+        Darwin)
+            echo "mac"
+            ;;
+        Linux)
+            echo "linux"
+            ;;
+        *)
+            echo "unknown"
+            ;;
+    esac
+}
+
+# -----------------------------
+# macOS version (BSD sed)
+# -----------------------------
+init_juce() {
   if [ -z "$1" ]; then
     echo "❗ Please type a plugin name: init_juce myPlugin"
     return 1
   fi
 
-  # check for second argument and set custom_juce_repo
-  if [ -n "$2" ]; then
-        local juce_repo=$2
-        echo "Using custom JUCE repo: $juce_repo"
-  else
-        local juce_repo="https://github.com/juce-framework/JUCE"
-  fi
-
-  local name=$1
+  local name="$1"
+  local juce_repo="${2:-https://github.com/juce-framework/JUCE}"
   local target="./$name"
-  local root="$(pwd)"
 
-  local template_dir="juce_temp_data_dir__"
-  git clone https://github.com/cynj-at/auto_init_juce "${template_dir}"
+  echo "Using JUCE repo: $juce_repo"
+
+  # Safe temporary folder
+  local template_dir
+  template_dir=$(mktemp -d)
+
+  git clone https://github.com/cynj-at/auto_init_juce "$template_dir"
 
   mkdir -p "$target/src"
-  cp ${template_dir}/Templates/PluginProcessor.* "$target/src/"
-  cp ${template_dir}/Templates/PluginEditor.* "$target/src/"
-  cp ${template_dir}/Templates/CMakeLists.txt "$target/CMakeLists.txt"
+  cp "$template_dir/Templates/PluginProcessor."* "$target/src/"
+  cp "$template_dir/Templates/PluginEditor."* "$target/src/"
+  cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
+
   mkdir -p "$target/.vscode"
-  cp ${template_dir}/Templates/.vscode/* "$target/.vscode/"
+  cp "$template_dir/Templates/.vscode/launch.json" "$target/.vscode/"
+  cp "$template_dir/Templates/.vscode/tasks.json" "$target/.vscode/"
 
+  cd "$target" || return 1
 
-  cd "$target"
-
-  # replace all occurences of {myPlugin} in all files in .vscode and src
-  find . -type f -exec sed -i "s/{myPlugin}/$name/g" {} \;
+  # macOS = BSD sed
+  find . -type f -print0 | xargs -0 sed -i '' "s/{myPlugin}/$name/g"
 
   git init
-  git submodule add "${juce_repo}" juce
-  rm -rf ${template_dir}
-  echo "✅ Project '$name' was created successfully."
+  git submodule add "$juce_repo" juce
+  rm -rf "$template_dir"
 
+  echo "✅ Project '$name' was created successfully."
   code .
 }
 
-init_juce_arch()
-{
+# -----------------------------
+# Linux/Arch version (GNU sed)
+# -----------------------------
+init_juce_arch() {
   if [ -z "$1" ]; then
     echo "❗ Please type a plugin name: init_juce_arch myPlugin"
     return 1
   fi
 
-  # check for second argument and set custom_juce_repo
-  if [ -n "$2" ]; then
-        local juce_repo=$2
-        echo "Using custom JUCE repo: $juce_repo"
-  else
-        local juce_repo="https://github.com/juce-framework/JUCE"
-  fi
-
-  local name=$1
+  local name="$1"
+  local juce_repo="${2:-https://github.com/juce-framework/JUCE}"
   local target="./$name"
-  local root="$(pwd)"
 
-  local template_dir="juce_temp_data_dir__"
-  git clone git@github.com:cynj-at/auto_init_juce.git "${template_dir}"
+  echo "Using JUCE repo: $juce_repo"
+
+  # Safe temporary folder
+  local template_dir
+  template_dir=$(mktemp -d)
+
+  git clone git@github.com:cynj-at/auto_init_juce.git "$template_dir"
 
   mkdir -p "$target/src"
-  cp ${template_dir}/Templates/PluginProcessor.* "$target/src/"
-  cp ${template_dir}/Templates/PluginEditor.* "$target/src/"
-  cp ${template_dir}/Templates/CMakeLists.txt "$target/CMakeLists.txt"
+  cp "$template_dir/Templates/PluginProcessor."* "$target/src/"
+  cp "$template_dir/Templates/PluginEditor."* "$target/src/"
+  cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
+
   mkdir -p "$target/.vscode"
+  cp "$template_dir/Templates/.vscode/settings_arch.json" "$target/.vscode/settings.json"
+  cp "$template_dir/Templates/.vscode/tasks_arch.json" "$target/.vscode/tasks.json"
+  cp "$template_dir/Templates/.vscode/launch_arch.json" "$target/.vscode/launch.json"
 
-  cp ${template_dir}/Templates/.vscode/settings_arch.json "$target/.vscode/"
-  cp ${template_dir}/Templates/.vscode/tasks_arch.json "$target/.vscode/"
-  cp ${template_dir}/Templates/.vscode/launch.json "$target/.vscode/"
   mkdir -p "$target/cmake"
-  cp ${template_dir}/Templates/cmake/* "$target/cmake/"
-  cp ${template_dir}/Templates/CMakePresets.json "$target/CMakePresets.json"
+  cp "$template_dir/Templates/cmake/"* "$target/cmake/"
+  cp "$template_dir/Templates/CMakePresets.json" "$target/CMakePresets.json"
 
-  cd "$target"
+  cd "$target" || return 1
 
-  # replace all occurences of {myPlugin} in all files in .vscode and src
-  find . -type f -exec sed -i "s/{myPlugin}/$name/g" {} \;
+  # Linux = GNU sed
+  find . -type f -print0 | xargs -0 sed -i "s/{myPlugin}/$name/g"
 
   git init
-  git submodule add "${juce_repo}" juce
-  rm -rf ${template_dir}
-  echo "✅ Project '$name' was created successfully."
+  git submodule add "$juce_repo" juce
+  rm -rf "$template_dir"
 
+  echo "✅ Project '$name' was created successfully."
   code .
 }
 
 
+# -----------------------------
+# Dispatcher
+# -----------------------------
 case "$1" in
-  init) shift; init_juce "$@" ;;
-  init_juce) shift; init_juce "$@" ;;
-  init_juce_arch) shift; init_juce_arch "$@" ;;
-  init_arch) shift; init_juce_arch "$@" ;;
+  init|init_juce)
+      shift
+      if [ "$(detect_os)" = "mac" ]; then
+          init_juce "$@"
+      else
+          init_juce_arch "$@"
+      fi
+      ;;
+      
+  init_arch|init_juce_arch)
+      shift
+      init_juce_arch "$@"
+      ;;
+
   *)
-    echo "Usage: ij init_arch <plugin_name> (for arch systems)"
-    echo "Usage: ij init <plugin_name> (for macos)"
+    echo "Usage:"
+    echo "  ij init <plugin_name>        # auto-selects mac or linux"
+    echo "  ij init_arch <plugin_name>   # force Linux version"
+    echo "  ij init_juce <plugin_name>   # force macOS version"
     ;;
 esac

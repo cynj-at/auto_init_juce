@@ -7,7 +7,7 @@
       "command": "rm",
       "args": [
   "-rf",
-  "${env:HOME}/.vst3/25_juce1.vst3" //&& rm -f ${env:HOME}/Library/Application Support/REAPER/reaper-vstplugins64.ini
+  "${env:HOME}/.vst3/{myPlugin}.vst3" //&& rm -f ${env:HOME}/Library/Application Support/REAPER/reaper-vstplugins64.ini
       ],
       "problemMatcher": []
     },
@@ -39,7 +39,7 @@
       "command": "cp",
       "args": [
   "-R",
-  "${workspaceFolder}/build/25_juce1_artefacts/Debug/VST3/25_juce1.vst3",
+  "${workspaceFolder}/build/{myPlguin}_artefacts/Debug/VST3/{myPlugin}.vst3",
   "${env:HOME}/.vst3/"
       ],
       "problemMatcher": []
@@ -62,7 +62,7 @@
     {
       "label": "Launch Standalone Plugin",
       "type": "shell",
-      "command": "${workspaceFolder}/build/bin/Standalone/25_juce1.app/Contents/MacOS/25_juce1",
+      "command": "${workspaceFolder}/build/bin/Standalone/{myPlugin}.app/Contents/MacOS/{myPlugin}",
       "dependsOn": ["Build Plugin"],
       "problemMatcher": [],
       "group": {

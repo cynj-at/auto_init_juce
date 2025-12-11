@@ -5,7 +5,7 @@
       "name": "Debug Standalone Plugin",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/build/bin/Standalone/25_juce1",
+      "program": "${workspaceFolder}/build/bin/Standalone/{myPlugin}",
       "args": [],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}",
@@ -51,7 +51,7 @@
       "environment": [
         {
           "name": "VST3_PATH",
-          "value": "${env:HOME}/.vst3:${workspaceFolder}/build/25_juce1_artefacts/Debug/VST3"
+          "value": "${env:HOME}/.vst3:${workspaceFolder}/build/{myPlugin}_artefacts/Debug/VST3"
         }
       ]
     }

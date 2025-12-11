@@ -22,7 +22,7 @@
       "MIMode": "lldb", // macOS: lldb, Windows: gdb or lldb
       "preLaunchTask": "Build Plugin",
       "env": {
-        "VST3_PLUGIN_PATH": "${workspaceFolder}/build/MyPlugin_artefacts/Debug/VST3"
+        "VST3_PLUGIN_PATH": "${workspaceFolder}/build/{myPlugin}_artefacts/Debug/VST3"
       }
     }
   ]
