@@ -39,7 +39,7 @@
       "command": "cp",
       "args": [
   "-R",
-  "${workspaceFolder}/build/{myPlguin}_artefacts/Debug/VST3/{myPlugin}.vst3",
+  "${workspaceFolder}/build/{myPlugin}_artefacts/Debug/VST3/{myPlugin}.vst3",
   "${env:HOME}/.vst3/"
       ],
       "problemMatcher": []
