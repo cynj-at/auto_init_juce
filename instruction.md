@@ -2,12 +2,17 @@
 
 - clone this repo somewhere permanent, then make the `ij` script available as a command (add its directory to your `PATH`, or create an alias/symlink to it)
 - go to the location where you want to create a new project, then run:
-  - `ij init {myPlugin} {optional custom JUCE repo URL}` — auto-detects macOS, Linux, or Windows (Git Bash) and picks the right flow
-  - `ij init_arch {myPlugin}` — force the Linux/Arch flow (Ninja, gdb, pkg-config GTK/WebKit/ALSA/CURL detection)
+  - `ij init {myPlugin} {optional custom JUCE repo URL}` — detects macOS, Linux, or Windows (Git Bash) and asks you to confirm or pick a different one
+  - `ij init_linux {myPlugin}` — force the Linux flow (Ninja, gdb, pkg-config GTK/WebKit/ALSA/CURL detection); `ij init_arch` still works as an alias
   - `ij init_juce {myPlugin}` — force the macOS flow (Unix Makefiles, lldb)
   - `ij init_windows {myPlugin}` — force the Windows flow (Visual Studio generator, cppvsdbg)
 - the plugin name must start with a letter and contain only letters, digits, and underscores (it's used as both a C++ class name fragment and a directory name)
-- if nothing went wrong, VS Code should start automatically in the new project folder
+- every flow also asks which editor to set up:
+  - **VS Code** / **VSCodium** — copies the `.vscode/` debug/task/settings templates and launches `code .` / `codium .`
+  - **CLion** — no `.vscode/` files are copied (CLion reads `CMakeLists.txt` directly); launches `clion .` if the command-line launcher is on `PATH`, otherwise just prints the project path
+  - **Xcode** (macOS flow only) — no `.vscode/` files are copied; runs `cmake -S . -B build -G Xcode` and opens the generated `.xcodeproj`
+  - **None** — just scaffolds the project and prints its path, nothing is launched
+- if you chose VS Code or VSCodium, it should start automatically in the new project folder
 - the first build takes a while because it generates `JuceHeader.h`
 - your own source files and further CMake adjustments are up to you in `CMakeLists.txt`
 
@@ -21,10 +26,10 @@
   + you may need to restart your system for this to take effect
 - in the Run and Debug panel, choose either "Launch Reaper" or "Launch Standalone Plugin"
 
-### Linux / Arch
+### Linux
 
 - requires the C/C++ extension (for `cppdbg` + gdb)
-- the generated project uses Ninja and links Linux GUI dependencies (GTK3, WebKit2GTK, CURL, ALSA) via `cmake/FindLinuxDependencies.cmake`, which needs `pkg-config` and those dev packages installed on your system
+- works on any distro with `pkg-config` and the relevant dev packages installed, not just Arch — the generated project uses Ninja and links Linux GUI dependencies (GTK3, WebKit2GTK, CURL, ALSA) via `cmake/FindLinuxDependencies.cmake`
 - the "Build Plugin" task also copies the built VST3 to `~/.vst3/`
 - in the Run and Debug panel, choose "Debug Standalone Plugin", "Debug VST3 in Host (Attach)", or "Launch Reaper (Linux)"
 

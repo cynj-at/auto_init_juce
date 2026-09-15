@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 # Projektname und Version
-project(25_juce1 VERSION 0.0.1) # Rename your project
+project({myPlugin} VERSION 0.0.1) # Rename your project
 
 # Optional: C++-Standard setzen
 set(CMAKE_CXX_STANDARD 17)
@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(JUCE_ENABLE_MODULE_SOURCE_GROUPS ON)
 
 # Plugin-Name-Definition
-set(PLUGIN_NAME 25_juce1)        # set new name
+set(PLUGIN_NAME {myPlugin})        # set new name
 
 string(TIMESTAMP NOW "%s")
 math(EXPR a "0x10000000 + ${NOW}")

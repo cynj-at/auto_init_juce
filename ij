@@ -43,6 +43,104 @@ check_target_free() {
 }
 
 # -----------------------------
+# Interactive editor selector
+# -----------------------------
+select_editor() {
+  local flavor="$1" # mac|linux|windows
+
+  echo "Select editor:" >&2
+  echo "1) VS Code" >&2
+  echo "2) VSCodium" >&2
+  echo "3) CLion" >&2
+  echo "4) None (just scaffold, don't launch anything)" >&2
+  if [ "$flavor" = "mac" ]; then
+    echo "5) Xcode (generates an .xcodeproj via CMake)" >&2
+  fi
+  local choice
+  if [ -r /dev/tty ]; then
+    read -r -p "Select [1]: " choice < /dev/tty
+  else
+    read -r -p "Select [1]: " choice
+  fi
+  choice="${choice:-1}"
+
+  case "$choice" in
+    1) echo "code" ;;
+    2) echo "codium" ;;
+    3) echo "clion" ;;
+    4) echo "none" ;;
+    5) if [ "$flavor" = "mac" ]; then echo "xcode"; else echo "code"; fi ;;
+    *) echo "code" ;;
+  esac
+}
+
+# Copies .vscode/ templates for the given editor into $target, using the
+# given source template dir. No-op for editors that don't use .vscode/.
+copy_editor_files() {
+  local editor="$1" template_dir="$2" target="$3" flavor="$4" # flavor: mac|linux|windows
+  case "$editor" in
+    code|codium)
+      mkdir -p "$target/.vscode"
+      case "$flavor" in
+        mac)
+          cp "$template_dir/Templates/.vscode/launch.json" "$target/.vscode/"
+          cp "$template_dir/Templates/.vscode/tasks.json" "$target/.vscode/"
+          ;;
+        linux)
+          cp "$template_dir/Templates/.vscode/settings_linux.json" "$target/.vscode/settings.json"
+          cp "$template_dir/Templates/.vscode/tasks_linux.json" "$target/.vscode/tasks.json"
+          cp "$template_dir/Templates/.vscode/launch_linux.json" "$target/.vscode/launch.json"
+          ;;
+        windows)
+          cp "$template_dir/Templates/.vscode/settings_windows.json" "$target/.vscode/settings.json"
+          cp "$template_dir/Templates/.vscode/tasks_windows.json" "$target/.vscode/tasks.json"
+          cp "$template_dir/Templates/.vscode/launch_windows.json" "$target/.vscode/launch.json"
+          ;;
+      esac
+      ;;
+    clion|none|xcode)
+      : # CLion/Xcode read CMakeLists.txt directly; no editor is launched for "none"
+      ;;
+  esac
+}
+
+launch_editor() {
+  local editor="$1"
+  case "$editor" in
+    code)
+      code .
+      ;;
+    codium)
+      codium .
+      ;;
+    clion)
+      if command -v clion >/dev/null 2>&1; then
+        clion .
+      else
+        echo "ℹ️  CLion command-line launcher not found on PATH — open this folder manually in CLion: $(pwd)"
+      fi
+      ;;
+    xcode)
+      echo "Generating Xcode project via CMake..."
+      if cmake -S . -B build -G Xcode > /dev/null; then
+        local xcodeproj
+        xcodeproj=$(find build -maxdepth 1 -name "*.xcodeproj" | head -n1)
+        if [ -n "$xcodeproj" ]; then
+          open "$xcodeproj"
+        else
+          echo "ℹ️  Xcode project generated in build/, but couldn't locate the .xcodeproj automatically — open it manually."
+        fi
+      else
+        echo "❗ CMake Xcode generation failed — resolve the CMake error, then run: cmake -S . -B build -G Xcode"
+      fi
+      ;;
+    none)
+      echo "ℹ️  Project ready at: $(pwd)"
+      ;;
+  esac
+}
+
+# -----------------------------
 # macOS version (BSD sed)
 # -----------------------------
 init_juce() {
@@ -57,6 +155,9 @@ init_juce() {
   local target="./$name"
   check_target_free "$target" || return 1
 
+  local editor
+  editor=$(select_editor mac)
+
   echo "Using JUCE repo: $juce_repo"
 
   # Safe temporary folder
@@ -71,9 +172,7 @@ init_juce() {
   cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
   cp "$template_dir/Templates/gitignore" "$target/.gitignore"
 
-  mkdir -p "$target/.vscode"
-  cp "$template_dir/Templates/.vscode/launch.json" "$target/.vscode/"
-  cp "$template_dir/Templates/.vscode/tasks.json" "$target/.vscode/"
+  copy_editor_files "$editor" "$template_dir" "$target" mac
 
   cd "$target" || return 1
 
@@ -81,19 +180,20 @@ init_juce() {
   find . -type f -print0 | xargs -0 sed -i '' "s/{myPlugin}/$name/g"
 
   git init
-  git submodule add "$juce_repo" juce
+  git submodule add "$juce_repo" submodules/juce
+  git submodule update --init --recursive
   rm -rf "$template_dir"
 
   echo "✅ Project '$name' was created successfully."
-  code .
+  launch_editor "$editor"
 }
 
 # -----------------------------
-# Linux/Arch version (GNU sed)
+# Linux version (GNU sed)
 # -----------------------------
-init_juce_arch() {
+init_juce_linux() {
   if [ -z "$1" ]; then
-    echo "❗ Please type a plugin name: init_juce_arch myPlugin"
+    echo "❗ Please type a plugin name: init_juce_linux myPlugin"
     return 1
   fi
 
@@ -103,6 +203,9 @@ init_juce_arch() {
   local target="./$name"
   check_target_free "$target" || return 1
 
+  local editor
+  editor=$(select_editor linux)
+
   echo "Using JUCE repo: $juce_repo"
 
   # Safe temporary folder
@@ -117,14 +220,12 @@ init_juce_arch() {
   cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
   cp "$template_dir/Templates/gitignore" "$target/.gitignore"
 
-  mkdir -p "$target/.vscode"
-  cp "$template_dir/Templates/.vscode/settings_arch.json" "$target/.vscode/settings.json"
-  cp "$template_dir/Templates/.vscode/tasks_arch.json" "$target/.vscode/tasks.json"
-  cp "$template_dir/Templates/.vscode/launch_arch.json" "$target/.vscode/launch.json"
+  copy_editor_files "$editor" "$template_dir" "$target" linux
 
   mkdir -p "$target/cmake"
   cp "$template_dir/Templates/cmake/"* "$target/cmake/"
   cp "$template_dir/Templates/CMakePresets.json" "$target/CMakePresets.json"
+  cp "$template_dir/Templates/debug_helpers.sh" "$target/debug_helpers.sh"
 
   cd "$target" || return 1
 
@@ -132,11 +233,17 @@ init_juce_arch() {
   find . -type f -print0 | xargs -0 sed -i "s/{myPlugin}/$name/g"
 
   git init
-  git submodule add "$juce_repo" juce
+  git submodule add "$juce_repo" submodules/juce
+  git submodule update --init --recursive
   rm -rf "$template_dir"
 
   echo "✅ Project '$name' was created successfully."
-  code .
+  launch_editor "$editor"
+}
+
+# Backwards-compatible alias (old name predates the generic Linux rename)
+init_juce_arch() {
+  init_juce_linux "$@"
 }
 
 # -----------------------------
@@ -154,6 +261,9 @@ init_juce_windows() {
   local target="./$name"
   check_target_free "$target" || return 1
 
+  local editor
+  editor=$(select_editor windows)
+
   echo "Using JUCE repo: $juce_repo"
 
   # Safe temporary folder
@@ -168,10 +278,7 @@ init_juce_windows() {
   cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
   cp "$template_dir/Templates/gitignore" "$target/.gitignore"
 
-  mkdir -p "$target/.vscode"
-  cp "$template_dir/Templates/.vscode/settings_windows.json" "$target/.vscode/settings.json"
-  cp "$template_dir/Templates/.vscode/tasks_windows.json" "$target/.vscode/tasks.json"
-  cp "$template_dir/Templates/.vscode/launch_windows.json" "$target/.vscode/launch.json"
+  copy_editor_files "$editor" "$template_dir" "$target" windows
 
   cd "$target" || return 1
 
@@ -179,13 +286,49 @@ init_juce_windows() {
   find . -type f -print0 | xargs -0 sed -i "s/{myPlugin}/$name/g"
 
   git init
-  git submodule add "$juce_repo" juce
+  git submodule add "$juce_repo" submodules/juce
+  git submodule update --init --recursive
   rm -rf "$template_dir"
 
   echo "✅ Project '$name' was created successfully."
-  code .
+  launch_editor "$editor"
 }
 
+
+# -----------------------------
+# Interactive OS selector (used by `ij init`)
+# -----------------------------
+select_os() {
+  local detected
+  detected="$(detect_os)"
+
+  local detected_label default_choice
+  case "$detected" in
+    mac)     detected_label="macOS (detected)";     default_choice=1 ;;
+    windows) detected_label="Windows (detected)";   default_choice=3 ;;
+    linux)   detected_label="Linux/Arch (detected)"; default_choice=2 ;;
+    *)       detected_label="unknown";              default_choice=2 ;;
+  esac
+
+  echo "Detected OS: $detected_label" >&2
+  echo "1) macOS" >&2
+  echo "2) Linux/Arch" >&2
+  echo "3) Windows" >&2
+  local choice
+  if [ -r /dev/tty ]; then
+    read -r -p "Select [$default_choice]: " choice < /dev/tty
+  else
+    read -r -p "Select [$default_choice]: " choice
+  fi
+  choice="${choice:-$default_choice}"
+
+  case "$choice" in
+    1) echo "mac" ;;
+    2) echo "linux" ;;
+    3) echo "windows" ;;
+    *) echo "$detected" ;;
+  esac
+}
 
 # -----------------------------
 # Dispatcher
@@ -193,16 +336,16 @@ init_juce_windows() {
 case "$1" in
   init|init_juce)
       shift
-      case "$(detect_os)" in
+      case "$(select_os)" in
           mac)     init_juce "$@" ;;
           windows) init_juce_windows "$@" ;;
-          *)       init_juce_arch "$@" ;;
+          *)       init_juce_linux "$@" ;;
       esac
       ;;
 
-  init_arch|init_juce_arch)
+  init_linux|init_juce_linux|init_arch|init_juce_arch)
       shift
-      init_juce_arch "$@"
+      init_juce_linux "$@"
       ;;
 
   init_windows|init_win|init_juce_windows)
@@ -212,9 +355,11 @@ case "$1" in
 
   *)
     echo "Usage:"
-    echo "  ij init <plugin_name>          # auto-selects mac, linux, or windows"
-    echo "  ij init_arch <plugin_name>     # force Linux/Arch version"
+    echo "  ij init <plugin_name>          # detects OS, asks to confirm/pick mac, linux, or windows"
+    echo "  ij init_linux <plugin_name>    # force Linux version (init_arch still works as an alias)"
     echo "  ij init_juce <plugin_name>     # force macOS version"
     echo "  ij init_windows <plugin_name>  # force Windows version (run from Git Bash)"
+    echo ""
+    echo "Each of these also asks which editor to set up: VS Code, VSCodium, CLion, or none."
     ;;
 esac

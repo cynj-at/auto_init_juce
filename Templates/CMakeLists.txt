@@ -13,7 +13,7 @@ set(JUCE_ENABLE_MODULE_SOURCE_GROUPS ON)
 # Plugin-Name-Definition
 set(PLUGIN_NAME {myPlugin})        # set new name
 
-add_subdirectory(juce)
+add_subdirectory(submodules/juce)
 
 # disable vst2
 set(JUCE_BUILD_VST2 OFF CACHE BOOL "" FORCE)
