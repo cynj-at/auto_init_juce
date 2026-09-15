@@ -12,12 +12,12 @@
 //==============================================================================
 /**
 */
-class Params_overviewAudioProcessor  : public juce::AudioProcessor
+class {myPlugin}AudioProcessor  : public juce::AudioProcessor
 {
 public:
     //==============================================================================
-    Params_overviewAudioProcessor();
-    ~Params_overviewAudioProcessor() override;
+    {myPlugin}AudioProcessor();
+    ~{myPlugin}AudioProcessor() override;
 
     //==============================================================================
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
@@ -54,5 +54,5 @@ public:
 
 private:
     //==============================================================================
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Params_overviewAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR ({myPlugin}AudioProcessor)
 };

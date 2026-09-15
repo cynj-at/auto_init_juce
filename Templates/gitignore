@@ -1,0 +1,6 @@
+build/
+.DS_Store
+*.vst3
+*.component
+*.exe
+*.pdb

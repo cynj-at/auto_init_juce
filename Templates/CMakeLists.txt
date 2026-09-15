@@ -39,6 +39,15 @@ target_compile_definitions(${PLUGIN_NAME} PRIVATE
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
+# Linux/Arch: GTK/WebKit/CURL/ALSA discovery via pkg-config
+if(UNIX AND NOT APPLE)
+    list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+    include(FindLinuxDependencies OPTIONAL)
+    if(COMMAND target_link_linux_dependencies)
+        target_link_linux_dependencies(${PLUGIN_NAME})
+    endif()
+endif()
+
 
 # example for adding binary data
 # juce_add_binary_data(MyBinaryData
@@ -96,4 +105,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Optional: Output-Verzeichnisse setzen
 set_target_properties(${PLUGIN_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG   "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin"
 )

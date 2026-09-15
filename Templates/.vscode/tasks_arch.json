@@ -7,7 +7,7 @@
       "command": "rm",
       "args": [
   "-rf",
-  "${env:HOME}/.vst3/{myPlugin}.vst3" //&& rm -f ${env:HOME}/Library/Application Support/REAPER/reaper-vstplugins64.ini
+  "${env:HOME}/.vst3/{myPlugin}.vst3"
       ],
       "problemMatcher": []
     },
@@ -62,7 +62,7 @@
     {
       "label": "Launch Standalone Plugin",
       "type": "shell",
-      "command": "${workspaceFolder}/build/bin/Standalone/{myPlugin}.app/Contents/MacOS/{myPlugin}",
+      "command": "${workspaceFolder}/build/bin/Standalone/{myPlugin}",
       "dependsOn": ["Build Plugin"],
       "problemMatcher": [],
       "group": {

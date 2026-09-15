@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "vector": "cpp"
+    },
+    "cmake.generator": "Visual Studio 17 2022"
+}

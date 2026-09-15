@@ -14,11 +14,11 @@
 //==============================================================================
 /**
 */
-class Params_overviewAudioProcessorEditor  : public juce::AudioProcessorEditor
+class {myPlugin}AudioProcessorEditor  : public juce::AudioProcessorEditor
 {
 public:
-    Params_overviewAudioProcessorEditor (Params_overviewAudioProcessor&);
-    ~Params_overviewAudioProcessorEditor() override;
+    {myPlugin}AudioProcessorEditor ({myPlugin}AudioProcessor&);
+    ~{myPlugin}AudioProcessorEditor() override;
 
     //==============================================================================
     void paint (juce::Graphics&) override;
@@ -27,7 +27,7 @@ public:
 private:
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
-    Params_overviewAudioProcessor& audioProcessor;
+    {myPlugin}AudioProcessor& audioProcessor;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Params_overviewAudioProcessorEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR ({myPlugin}AudioProcessorEditor)
 };

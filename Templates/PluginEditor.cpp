@@ -10,7 +10,7 @@
 #include "PluginEditor.h"
 
 //==============================================================================
-Params_overviewAudioProcessorEditor::Params_overviewAudioProcessorEditor (Params_overviewAudioProcessor& p)
+{myPlugin}AudioProcessorEditor::{myPlugin}AudioProcessorEditor ({myPlugin}AudioProcessor& p)
     : AudioProcessorEditor (&p), audioProcessor (p)
 {
     // Make sure that before the constructor has finished, you've set the
@@ -18,12 +18,12 @@ Params_overviewAudioProcessorEditor::Params_overviewAudioProcessorEditor (Params
     setSize (400, 300);
 }
 
-Params_overviewAudioProcessorEditor::~Params_overviewAudioProcessorEditor()
+{myPlugin}AudioProcessorEditor::~{myPlugin}AudioProcessorEditor()
 {
 }
 
 //==============================================================================
-void Params_overviewAudioProcessorEditor::paint (juce::Graphics& g)
+void {myPlugin}AudioProcessorEditor::paint (juce::Graphics& g)
 {
     // (Our component is opaque, so we must completely fill the background with a solid colour)
     g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
@@ -33,7 +33,7 @@ void Params_overviewAudioProcessorEditor::paint (juce::Graphics& g)
     g.drawFittedText ("Hello World!", getLocalBounds(), juce::Justification::centred, 1);
 }
 
-void Params_overviewAudioProcessorEditor::resized()
+void {myPlugin}AudioProcessorEditor::resized()
 {
     // This is generally where you'll want to lay out the positions of any
     // subcomponents in your editor..

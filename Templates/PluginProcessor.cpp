@@ -10,7 +10,7 @@
 #include "PluginEditor.h"
 
 //==============================================================================
-Params_overviewAudioProcessor::Params_overviewAudioProcessor()
+{myPlugin}AudioProcessor::{myPlugin}AudioProcessor()
 #ifndef JucePlugin_PreferredChannelConfigurations
      : AudioProcessor (BusesProperties()
                      #if ! JucePlugin_IsMidiEffect
@@ -24,17 +24,17 @@ Params_overviewAudioProcessor::Params_overviewAudioProcessor()
 {
 }
 
-Params_overviewAudioProcessor::~Params_overviewAudioProcessor()
+{myPlugin}AudioProcessor::~{myPlugin}AudioProcessor()
 {
 }
 
 //==============================================================================
-const juce::String Params_overviewAudioProcessor::getName() const
+const juce::String {myPlugin}AudioProcessor::getName() const
 {
     return JucePlugin_Name;
 }
 
-bool Params_overviewAudioProcessor::acceptsMidi() const
+bool {myPlugin}AudioProcessor::acceptsMidi() const
 {
    #if JucePlugin_WantsMidiInput
     return true;
@@ -43,7 +43,7 @@ bool Params_overviewAudioProcessor::acceptsMidi() const
    #endif
 }
 
-bool Params_overviewAudioProcessor::producesMidi() const
+bool {myPlugin}AudioProcessor::producesMidi() const
 {
    #if JucePlugin_ProducesMidiOutput
     return true;
@@ -52,7 +52,7 @@ bool Params_overviewAudioProcessor::producesMidi() const
    #endif
 }
 
-bool Params_overviewAudioProcessor::isMidiEffect() const
+bool {myPlugin}AudioProcessor::isMidiEffect() const
 {
    #if JucePlugin_IsMidiEffect
     return true;
@@ -61,50 +61,50 @@ bool Params_overviewAudioProcessor::isMidiEffect() const
    #endif
 }
 
-double Params_overviewAudioProcessor::getTailLengthSeconds() const
+double {myPlugin}AudioProcessor::getTailLengthSeconds() const
 {
     return 0.0;
 }
 
-int Params_overviewAudioProcessor::getNumPrograms()
+int {myPlugin}AudioProcessor::getNumPrograms()
 {
     return 1;   // NB: some hosts don't cope very well if you tell them there are 0 programs,
                 // so this should be at least 1, even if you're not really implementing programs.
 }
 
-int Params_overviewAudioProcessor::getCurrentProgram()
+int {myPlugin}AudioProcessor::getCurrentProgram()
 {
     return 0;
 }
 
-void Params_overviewAudioProcessor::setCurrentProgram (int index)
+void {myPlugin}AudioProcessor::setCurrentProgram (int index)
 {
 }
 
-const juce::String Params_overviewAudioProcessor::getProgramName (int index)
+const juce::String {myPlugin}AudioProcessor::getProgramName (int index)
 {
     return {};
 }
 
-void Params_overviewAudioProcessor::changeProgramName (int index, const juce::String& newName)
+void {myPlugin}AudioProcessor::changeProgramName (int index, const juce::String& newName)
 {
 }
 
 //==============================================================================
-void Params_overviewAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+void {myPlugin}AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     // Use this method as the place to do any pre-playback
     // initialisation that you need..
 }
 
-void Params_overviewAudioProcessor::releaseResources()
+void {myPlugin}AudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any
     // spare memory, etc.
 }
 
 #ifndef JucePlugin_PreferredChannelConfigurations
-bool Params_overviewAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool {myPlugin}AudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
   #if JucePlugin_IsMidiEffect
     juce::ignoreUnused (layouts);
@@ -129,7 +129,7 @@ bool Params_overviewAudioProcessor::isBusesLayoutSupported (const BusesLayout& l
 }
 #endif
 
-void Params_overviewAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
+void {myPlugin}AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels  = getTotalNumInputChannels();
@@ -159,25 +159,25 @@ void Params_overviewAudioProcessor::processBlock (juce::AudioBuffer<float>& buff
 }
 
 //==============================================================================
-bool Params_overviewAudioProcessor::hasEditor() const
+bool {myPlugin}AudioProcessor::hasEditor() const
 {
     return true; // (change this to false if you choose to not supply an editor)
 }
 
-juce::AudioProcessorEditor* Params_overviewAudioProcessor::createEditor()
+juce::AudioProcessorEditor* {myPlugin}AudioProcessor::createEditor()
 {
-    return new Params_overviewAudioProcessorEditor (*this);
+    return new {myPlugin}AudioProcessorEditor (*this);
 }
 
 //==============================================================================
-void Params_overviewAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+void {myPlugin}AudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     // You should use this method to store your parameters in the memory block.
     // You could do that either as raw data, or use the XML or ValueTree classes
     // as intermediaries to make it easy to save and load complex data.
 }
 
-void Params_overviewAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+void {myPlugin}AudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
@@ -187,5 +187,5 @@ void Params_overviewAudioProcessor::setStateInformation (const void* data, int s
 // This creates new instances of the plugin..
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new Params_overviewAudioProcessor();
+    return new {myPlugin}AudioProcessor();
 }

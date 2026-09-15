@@ -1,20 +1,45 @@
 #!/bin/bash
 
 # -----------------------------
-# Detect OS (macOS vs Linux)
+# Detect OS (macOS vs Linux vs Windows/Git Bash)
 # -----------------------------
 detect_os() {
     case "$(uname -s)" in
-        Darwin)
+        Darwin*)
             echo "mac"
             ;;
-        Linux)
+        Linux*)
             echo "linux"
+            ;;
+        MINGW*|MSYS*|CYGWIN*)
+            echo "windows"
             ;;
         *)
             echo "unknown"
             ;;
     esac
+}
+
+# -----------------------------
+# Shared helpers
+# -----------------------------
+validate_name() {
+  local name="$1"
+  if [[ ! "$name" =~ ^[A-Za-z][A-Za-z0-9_]*$ ]]; then
+    echo "❗ Invalid plugin name: '$name'"
+    echo "   Use letters, digits, and underscores only, starting with a letter (e.g. MyPlugin)."
+    return 1
+  fi
+  return 0
+}
+
+check_target_free() {
+  local target="$1"
+  if [ -e "$target" ]; then
+    echo "❗ '$target' already exists. Choose a different name or remove it first."
+    return 1
+  fi
+  return 0
 }
 
 # -----------------------------
@@ -27,8 +52,10 @@ init_juce() {
   fi
 
   local name="$1"
+  validate_name "$name" || return 1
   local juce_repo="${2:-https://github.com/juce-framework/JUCE}"
   local target="./$name"
+  check_target_free "$target" || return 1
 
   echo "Using JUCE repo: $juce_repo"
 
@@ -42,6 +69,7 @@ init_juce() {
   cp "$template_dir/Templates/PluginProcessor."* "$target/src/"
   cp "$template_dir/Templates/PluginEditor."* "$target/src/"
   cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
+  cp "$template_dir/Templates/gitignore" "$target/.gitignore"
 
   mkdir -p "$target/.vscode"
   cp "$template_dir/Templates/.vscode/launch.json" "$target/.vscode/"
@@ -70,8 +98,10 @@ init_juce_arch() {
   fi
 
   local name="$1"
+  validate_name "$name" || return 1
   local juce_repo="${2:-https://github.com/juce-framework/JUCE}"
   local target="./$name"
+  check_target_free "$target" || return 1
 
   echo "Using JUCE repo: $juce_repo"
 
@@ -79,12 +109,13 @@ init_juce_arch() {
   local template_dir
   template_dir=$(mktemp -d)
 
-  git clone git@github.com:cynj-at/auto_init_juce.git "$template_dir"
+  git clone https://github.com/cynj-at/auto_init_juce "$template_dir"
 
   mkdir -p "$target/src"
   cp "$template_dir/Templates/PluginProcessor."* "$target/src/"
   cp "$template_dir/Templates/PluginEditor."* "$target/src/"
   cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
+  cp "$template_dir/Templates/gitignore" "$target/.gitignore"
 
   mkdir -p "$target/.vscode"
   cp "$template_dir/Templates/.vscode/settings_arch.json" "$target/.vscode/settings.json"
@@ -108,6 +139,53 @@ init_juce_arch() {
   code .
 }
 
+# -----------------------------
+# Windows version (Git Bash / MSYS, GNU sed)
+# -----------------------------
+init_juce_windows() {
+  if [ -z "$1" ]; then
+    echo "❗ Please type a plugin name: init_juce_windows myPlugin"
+    return 1
+  fi
+
+  local name="$1"
+  validate_name "$name" || return 1
+  local juce_repo="${2:-https://github.com/juce-framework/JUCE}"
+  local target="./$name"
+  check_target_free "$target" || return 1
+
+  echo "Using JUCE repo: $juce_repo"
+
+  # Safe temporary folder
+  local template_dir
+  template_dir=$(mktemp -d)
+
+  git clone https://github.com/cynj-at/auto_init_juce "$template_dir"
+
+  mkdir -p "$target/src"
+  cp "$template_dir/Templates/PluginProcessor."* "$target/src/"
+  cp "$template_dir/Templates/PluginEditor."* "$target/src/"
+  cp "$template_dir/Templates/CMakeLists.txt" "$target/CMakeLists.txt"
+  cp "$template_dir/Templates/gitignore" "$target/.gitignore"
+
+  mkdir -p "$target/.vscode"
+  cp "$template_dir/Templates/.vscode/settings_windows.json" "$target/.vscode/settings.json"
+  cp "$template_dir/Templates/.vscode/tasks_windows.json" "$target/.vscode/tasks.json"
+  cp "$template_dir/Templates/.vscode/launch_windows.json" "$target/.vscode/launch.json"
+
+  cd "$target" || return 1
+
+  # Git Bash / MSYS = GNU sed
+  find . -type f -print0 | xargs -0 sed -i "s/{myPlugin}/$name/g"
+
+  git init
+  git submodule add "$juce_repo" juce
+  rm -rf "$template_dir"
+
+  echo "✅ Project '$name' was created successfully."
+  code .
+}
+
 
 # -----------------------------
 # Dispatcher
@@ -115,22 +193,28 @@ init_juce_arch() {
 case "$1" in
   init|init_juce)
       shift
-      if [ "$(detect_os)" = "mac" ]; then
-          init_juce "$@"
-      else
-          init_juce_arch "$@"
-      fi
+      case "$(detect_os)" in
+          mac)     init_juce "$@" ;;
+          windows) init_juce_windows "$@" ;;
+          *)       init_juce_arch "$@" ;;
+      esac
       ;;
-      
+
   init_arch|init_juce_arch)
       shift
       init_juce_arch "$@"
       ;;
 
+  init_windows|init_win|init_juce_windows)
+      shift
+      init_juce_windows "$@"
+      ;;
+
   *)
     echo "Usage:"
-    echo "  ij init <plugin_name>        # auto-selects mac or linux"
-    echo "  ij init_arch <plugin_name>   # force Linux version"
-    echo "  ij init_juce <plugin_name>   # force macOS version"
+    echo "  ij init <plugin_name>          # auto-selects mac, linux, or windows"
+    echo "  ij init_arch <plugin_name>     # force Linux/Arch version"
+    echo "  ij init_juce <plugin_name>     # force macOS version"
+    echo "  ij init_windows <plugin_name>  # force Windows version (run from Git Bash)"
     ;;
 esac
